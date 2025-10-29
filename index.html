@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك أسئلة الكيمياء - الوحدة الأولى والثانية</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #e0f7fa; /* اللون الفيروزي */
+            color: #006064;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #00838f;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        h2 {
+            color: #00838f;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        #start-screen {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #b2ebf2;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #00838f;
+            outline: none;
+        }
+        
+        .btn {
+            background-color: #00838f;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            display: block;
+            margin: 20px auto;
+            width: 200px;
+        }
+        
+        .btn:hover {
+            background-color: #006064;
+        }
+        
+        .question-container {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 2px solid #b2ebf2;
+            border-radius: 10px;
+            background-color: #f8fdff;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #00838f;
+            font-size: 18px;
+        }
+        
+        .question-text {
+            margin-bottom: 20px;
+            font-size: 18px;
+            line-height: 1.5;
+        }
+        
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 12px 15px;
+            border: 2px solid #b2ebf2;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+        
+        .option:hover {
+            background-color: #e0f7fa;
+            border-color: #00838f;
+        }
+        
+        .option.selected {
+            background-color: #b2ebf2;
+            border-color: #00838f;
+        }
+        
+        .option.correct {
+            background-color: #c8e6c9;
+            border-color: #4caf50;
+        }
+        
+        .option.incorrect {
+            background-color: #ffcdd2;
+            border-color: #f44336;
+        }
+        
+        .timer {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: #00838f;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .progress {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 16px;
+            color: #00838f;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+            border: 1px solid #4caf50;
+        }
+        
+        .alert-error {
+            background-color: #ffcdd2;
+            color: #c62828;
+            border: 1px solid #f44336;
+        }
+        
+        .results-container {
+            text-align: center;
+        }
+        
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #00838f;
+            margin: 20px 0;
+        }
+        
+        .results-details {
+            text-align: right;
+            margin-top: 30px;
+        }
+        
+        .results-details div {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .test-info {
+            text-align: center;
+            font-size: 14px;
+            color: #757575;
+            margin-top: 20px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- شاشة البداية -->
+        <div id="start-screen" class="screen">
+            <h1>بنك أسئلة الكيمياء<br>الوحدة الأولى والثانية</h1>
+            <div class="form-group">
+                <label for="student-name">اسم الطالب:</label>
+                <input type="text" id="student-name" placeholder="أدخل اسمك هنا">
+            </div>
+            <div class="form-group">
+                <label for="student-class">الشعبة:</label>
+                <select id="student-class" style="width: 100%; padding: 12px; border: 2px solid #b2ebf2; border-radius: 8px; font-size: 16px;">
+                    <option value="">اختر الشعبة</option>
+                    <option value="1">الشعبة 1</option>
+                    <option value="2">الشعبة 2</option>
+                    <option value="3">الشعبة 3</option>
+                    <option value="4">الشعبة 4</option>
+                    <option value="5">الشعبة 5</option>
+                    <option value="6">الشعبة 6</option>
+                    <option value="7">الشعبة 7</option>
+                </select>
+            </div>
+            <button id="start-btn" class="btn">بدء الاختبار</button>
+            <div class="test-info">
+                <p>مدة الاختبار: 50 دقيقة | عدد الأسئلة: 55 | لا يمكن تخطي السؤال بدون إجابة</p>
+            </div>
+        </div>
+        
+        <!-- شاشة الأسئلة -->
+        <div id="quiz-screen" class="screen">
+            <div class="timer" id="timer">50:00</div>
+            <h2>اختبار الكيمياء</h2>
+            <div class="question-container">
+                <div class="question-number" id="question-number">السؤال 1 من 55</div>
+                <div class="question-text" id="question-text"></div>
+                <div class="options-container" id="options-container"></div>
+            </div>
+            <div class="alert" id="alert"></div>
+            <div class="progress" id="progress"></div>
+            <button id="next-btn" class="btn" style="display: none;">التالي</button>
+        </div>
+        
+        <!-- شاشة النتائج -->
+        <div id="results-screen" class="screen">
+            <h2>نتيجة الاختبار</h2>
+            <div class="results-container">
+                <div class="score" id="final-score">0%</div>
+                <div id="student-info"></div>
+                <div class="results-details" id="results-details"></div>
+                <button id="restart-btn" class="btn">إعادة الاختبار</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات الأسئلة من الملف
+        const questions = [
+            {
+                question: "ما الهدف الأساسي من اجتماع الزعماء في مونتريال؟",
+                options: ["توقيع معاهدات تجارية", "حماية طبقة الأوزون", "زيادة إنتاج الطاقة"],
+                correctAnswer: 1
+            },
+            {
+                question: "عُقد اجتماع مونتريال عام 1987 من أجل:",
+                options: ["تقليل انبعاثات ثاني أكسيد الكربون", "وضع بروتوكول لحماية الأوزون", "تطوير الطاقة الشمسية"],
+                correctAnswer: 1
+            },
+            {
+                question: "اتفاقية مونتريال اهتمت بشكل خاص بـ:",
+                options: ["حماية الغابات", "حماية طبقة الأوزون من التلوث", "حماية البحار"],
+                correctAnswer: 1
+            },
+            {
+                question: "من النتائج المباشرة لاجتماع مونتريال:",
+                options: ["حظر استخدام مركبات الكلوروفلوروكربون (CFCs)", "منع استخدام السيارات", "فرض ضرائب على الوقود"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما العامل الرئيسي المؤثر في تكون ثقب الأوزون فوق القطب الجنوبي؟",
+                options: ["مركبات الكلوروفلوروكربون", "غاز الأكسجين فقط", "بخار الماء"],
+                correctAnswer: 0
+            },
+            {
+                question: "من المواد الكيميائية التي تساهم في تدمير الأوزون:",
+                options: ["النيتروجين", "الكلوروفلوروكربون", "ثاني أكسيد الكربون"],
+                correctAnswer: 1
+            },
+            {
+                question: "لماذا يظهر ثقب الأوزون بوضوح فوق القارة القطبية الجنوبية؟",
+                options: ["لأنها أكثر المناطق حرارة", "بسبب الظروف الجوية الباردة التي تُنشط التفاعلات الكيميائية", "لأنها قريبة من خط الاستواء"],
+                correctAnswer: 1
+            },
+            {
+                question: "من العوامل الطبيعية التي تساعد على اتساع ثقب الأوزون:",
+                options: ["شدة الرياح القطبية", "زيادة الغازات الدفيئة", "نشاط البراكين"],
+                correctAnswer: 0
+            },
+            {
+                question: "لماذا يتكون معظم الأوزون عند خط الاستواء؟",
+                options: ["بسبب قوة أشعة الشمس فوق البنفسجية", "بسبب وجود غابات مطيرة", "بسبب كثرة الأمطار"],
+                correctAnswer: 0
+            },
+            {
+                question: "تكوّن الأوزون يعتمد على:",
+                options: ["الضوء فوق البنفسجي", "الضوء المرئي", "ضوء الأشعة تحت الحمراء"],
+                correctAnswer: 0
+            },
+            {
+                question: "السبب الأساسي لوجود تركيز عالٍ من الأوزون فوق خط الاستواء هو:",
+                options: ["قلة الأشعة الشمسية", "وفرة الأشعة فوق البنفسجية", "انخفاض درجات الحرارة"],
+                correctAnswer: 1
+            },
+            {
+                question: "من الأجهزة المستخدمة لقياس طبقة الأوزون:",
+                options: ["الدوبلر رادار", "مطياف دوبسون", "البوصلة"],
+                correctAnswer: 1
+            },
+            {
+                question: "الجهاز الأكثر استخداماً في قياس الأوزون هو:",
+                options: ["مقياس الحرارة", "مطياف دوبسون", "البارومتر"],
+                correctAnswer: 1
+            },
+            {
+                question: "الأقمار الصناعية تقيس طبقة الأوزون باستخدام:",
+                options: ["أجهزة استشعار طيفية", "مقاييس ضغط جوي", "مقاييس حرارة"],
+                correctAnswer: 0
+            },
+            {
+                question: "من أدوات رصد الأوزون من الأرض:",
+                options: ["مطياف بروير", "الترمومتر", "الهيدرومتر"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما العلم الذي يدرس المادة وتغيراتها؟",
+                options: ["علم الفيزياء", "علم الكيمياء", "علم الأحياء"],
+                correctAnswer: 1
+            },
+            {
+                question: "ما المجال الذي يهتم بدراسة تركيب المواد وخواصها وتفاعلاتها؟",
+                options: ["الرياضيات", "الكيمياء", "الفلك"],
+                correctAnswer: 1
+            },
+            {
+                question: "ما أحد فروع علم الكيمياء الذي يهتم بدراسة المركبات العضوية؟",
+                options: ["الكيمياء العضوية", "الكيمياء الفيزيائية", "الكيمياء النووية"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما المقصود بالمادة الكيميائية؟",
+                options: ["مادة نقية لها تركيب ثابت", "خليط من مواد مختلفة", "أي جسم صلب"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما مثال على مادة كيميائية نقية؟",
+                options: ["الهواء", "الماء النقي", "التربة"],
+                correctAnswer: 1
+            },
+            {
+                question: "ما الذي يميز المادة الكيميائية عن غيرها من المواد؟",
+                options: ["تركيبها ثابت", "لونها جميل", "طعمها لذيذ"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما أبرز أضرار الأشعة فوق البنفسجية على الإنسان؟",
+                options: ["تقوية المناعة", "سرطان الجلد", "تحسين النظر"],
+                correctAnswer: 1
+            },
+            {
+                question: "ماذا يحدث للجسم عند التعرض الزائد للأشعة فوق البنفسجية؟",
+                options: ["حروق جلدية", "زيادة النشاط", "نمو أسرع للشعر"],
+                correctAnswer: 0
+            },
+            {
+                question: "كيف تؤثر الأشعة فوق البنفسجية على العين والجلد؟",
+                options: ["تسبب المياه البيضاء وحروق", "تحسين الرؤية", "زيادة النضارة"],
+                correctAnswer: 0
+            },
+            {
+                question: "كيف يتكوّن غاز الأوزون في الغلاف الجوي؟",
+                options: ["من تبخر الماء", "بتأثير الأشعة فوق البنفسجية على الأكسجين", "من احتراق الوقود"],
+                correctAnswer: 1
+            },
+            {
+                question: "ما أهمية طبقة الأوزون في حماية الكائنات الحية؟",
+                options: ["تمتص الأشعة فوق البنفسجية", "تزيد حرارة الأرض", "تساعد على المطر"],
+                correctAnswer: 0
+            },
+            {
+                question: "أين توجد طبقة الأوزون في الغلاف الجوي؟",
+                options: ["في طبقة التروبوسفير", "في طبقة الستراتوسفير", "في طبقة الميزوسفير"],
+                correctAnswer: 1
+            },
+            {
+                question: "ما الوحدة التي تُستخدم لقياس كمية الأوزون في الغلاف الجوي؟",
+                options: ["باسكال", "دوبسون", "جول"],
+                correctAnswer: 1
+            },
+            {
+                question: "ما الجهاز الذي يستخدمه العلماء لقياس سمك طبقة الأوزون؟",
+                options: ["مطياف دوبسون", "البارومتر", "الترمومتر"],
+                correctAnswer: 0
+            },
+            {
+                question: "ماذا يدل ارتفاع قراءة مقياس دوبسون؟",
+                options: ["زيادة سمك الأوزون", "قلة الأوزون", "ثبات الأوزون"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما السبب الرئيس لتقلص طبقة الأوزون؟",
+                options: ["الغازات الدفيئة", "استخدام مركبات الكلوروفلوروكربون", "زيادة الأشجار"],
+                correctAnswer: 1
+            },
+            {
+                question: "كيف يؤدي غاز الكلور إلى تدمير الأوزون؟",
+                options: ["يتفاعل مع الأوزون ويفككه", "يزيد من تكوين الأوزون", "يحافظ على الأوزون"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما أثر تآكل طبقة الأوزون على الإنسان والبيئة؟",
+                options: ["زيادة الأمراض", "تقليل التلوث", "تحسين الزراعة"],
+                correctAnswer: 0
+            },
+            {
+                question: "في ماذا تُستخدم مركبات الكلوروفلوروكربون؟",
+                options: ["في التبريد والرش", "في الزراعة فقط", "في صناعة الأدوية"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما الخصائص التي جعلت مركبات الكلوروفلوروكربون مناسبة للتبريد؟",
+                options: ["مستقرة وغير سامة", "لذيذة الطعم", "ملونة"],
+                correctAnswer: 0
+            },
+            {
+                question: "لماذا كانت مركبات الكلوروفلوروكربون تُستخدم بكثرة في الماضي؟",
+                options: ["لأنها رخيصة وسهلة التصنيع", "لأنها خطيرة", "لأنها ملوثة من البداية"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما العلاقة بين الأوزون والأشعة فوق البنفسجية؟",
+                options: ["الأوزون يمتص الأشعة فوق البنفسجية", "الأوزون يطلق الأشعة", "الأوزون يعكس الضوء"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما النتائج المترتبة على تآكل طبقة الأوزون؟",
+                options: ["زيادة سرطان الجلد", "تقليل درجات الحرارة", "زيادة الأمطار"],
+                correctAnswer: 0
+            },
+            {
+                question: "كيف يؤدي استخدام مركبات الكلوروفلوروكربون إلى زيادة ثقب الأوزون؟",
+                options: ["لأنها تطلق غاز الكلور", "لأنها تزيد الأكسجين", "لأنها تمتص الشمس"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما الحلول المقترحة لحماية طبقة الأوزون؟",
+                options: ["تقليل استخدام CFCs", "زيادة الوقود", "تدمير الغابات"],
+                correctAnswer: 0
+            },
+            {
+                question: "لماذا يوجد عدة فروع لعلم الكيمياء؟",
+                options: ["لأن الكيمياء تهتم فقط بالمركبات العضوية", "لأن دراسة المادة معقدة ولها جوانب متعددة", "لأن الكيمياء علم بسيط"],
+                correctAnswer: 1
+            },
+            {
+                question: "ما السبب في تقسيم الكيمياء إلى فروع مختلفة؟",
+                options: ["لتسهيل دراسة المجالات المختلفة", "لأنها مادة غير مهمة", "لأنها تركز فقط على الذرات"],
+                correctAnswer: 0
+            },
+            {
+                question: "من فروع الكيمياء:",
+                options: ["الكيمياء العضوية", "علم الأحياء", "علم الفلك"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما الفرق بين الكتلة والوزن؟",
+                options: ["الكتلة تتغير حسب المكان، الوزن ثابت", "الكتلة ثابتة والوزن يتغير حسب الجاذبية", "لا فرق بينهما"],
+                correctAnswer: 1
+            },
+            {
+                question: "الكتلة تقاس بـ:",
+                options: ["النيوتن", "الكيلوغرام", "الجول"],
+                correctAnswer: 1
+            },
+            {
+                question: "الوزن يقاس بـ:",
+                options: ["الكيلوغرام", "النيوتن", "المتر"],
+                correctAnswer: 1
+            },
+            {
+                question: "لماذا يهتم الكيميائيون بالوصف تحت المجهري للمادة؟",
+                options: ["لفهم التفاعلات على مستوى الذرات والجزيئات", "لمعرفة الألوان فقط", "لمعرفة الكتلة فقط"],
+                correctAnswer: 0
+            },
+            {
+                question: "ما الذي يساعد العلماء على دراسة المادة تحت المستوى المجهري؟",
+                options: ["العين المجردة", "الأجهزة والمجاهر", "السمع"],
+                correctAnswer: 1
+            },
+            {
+                question: "يهتم الكيميائيون بالوصف المجهري للمادة لأنه:",
+                options: ["يكشف سلوك الجزيئات", "أسهل من الوصف الكلي", "غير مهم للعلم"],
+                correctAnswer: 0
+            },
+            {
+                question: "يهتم فرع الكيمياء العضوية بـ:",
+                options: ["دراسة المعادن", "دراسة المركبات التي تحتوي على الكربون", "دراسة الطاقة النووية"],
+                correctAnswer: 1
+            },
+            {
+                question: "يهتم فرع الكيمياء غير العضوية بـ:",
+                options: ["المركبات التي لا تحتوي على الكربون", "دراسة الكائنات الحية", "دراسة الفلك"],
+                correctAnswer: 0
+            },
+            {
+                question: "يهتم فرع الكيمياء التحليلية بـ:",
+                options: ["دراسة كيفية تحديد مكونات المواد", "دراسة حركة الكواكب", "دراسة النباتات"],
+                correctAnswer: 0
+            },
+            {
+                question: "يهتم فرع الكيمياء الفيزيائية بـ:",
+                options: ["دراسة الطاقة والتغيرات الحرارية", "دراسة تركيب الدم", "دراسة اللغة"],
+                correctAnswer: 0
+            },
+            {
+                question: "يهتم فرع الكيمياء الحيوية بـ:",
+                options: ["التفاعلات الكيميائية داخل الكائنات الحية", "دراسة الصخور فقط", "دراسة النجوم"],
+                correctAnswer: 0
+            }
+        ];
+
+        // متغيرات التطبيق
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+        let timer;
+        let timeLeft = 50 * 60; // 50 دقيقة بالثواني
+        let studentName = "";
+        let studentClass = "";
+
+        // عناصر DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const studentNameInput = document.getElementById('student-name');
+        const studentClassSelect = document.getElementById('student-class');
+        const startBtn = document.getElementById('start-btn');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const alertDiv = document.getElementById('alert');
+        const progressDiv = document.getElementById('progress');
+        const nextBtn = document.getElementById('next-btn');
+        const timerDiv = document.getElementById('timer');
+        const finalScore = document.getElementById('final-score');
+        const studentInfo = document.getElementById('student-info');
+        const resultsDetails = document.getElementById('results-details');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // تهيئة الأصوات
+        const correctSound = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA");
+        const wrongSound = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA");
+
+        // بدء الاختبار
+        startBtn.addEventListener('click', function() {
+            studentName = studentNameInput.value.trim();
+            studentClass = studentClassSelect.value;
+            
+            if (!studentName || !studentClass) {
+                alert("يرجى إدخال اسم الطالب واختيار الشعبة");
+                return;
+            }
+            
+            startScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            
+            startTimer();
+            loadQuestion();
+        });
+
+        // تحميل السؤال الحالي
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            questionNumber.textContent = `السؤال ${currentQuestion + 1} من ${questions.length}`;
+            questionText.textContent = question.question;
+            
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            alertDiv.style.display = 'none';
+            nextBtn.style.display = 'none';
+            
+            // تحديث شريط التقدم
+            progressDiv.textContent = `تم الإجابة على ${currentQuestion} من ${questions.length}`;
+        }
+
+        // اختيار إجابة
+        function selectOption(selectedIndex) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            options[selectedIndex].classList.add('selected');
+            
+            const isCorrect = selectedIndex === questions[currentQuestion].correctAnswer;
+            
+            if (isCorrect) {
+                score++;
+                alertDiv.textContent = "إجابة صحيحة!";
+                alertDiv.className = "alert alert-success";
+                correctSound.play();
+            } else {
+                alertDiv.textContent = `إجابة خاطئة! الإجابة الصحيحة هي: ${questions[currentQuestion].options[questions[currentQuestion].correctAnswer]}`;
+                alertDiv.className = "alert alert-error";
+                wrongSound.play();
+                
+                // عرض الإجابة الصحيحة
+                options[questions[currentQuestion].correctAnswer].classList.add('correct');
+                options[selectedIndex].classList.add('incorrect');
+            }
+            
+            alertDiv.style.display = 'block';
+            nextBtn.style.display = 'block';
+            
+            // حفظ إجابة المستخدم
+            userAnswers[currentQuestion] = {
+                question: questions[currentQuestion].question,
+                userAnswer: selectedIndex,
+                correctAnswer: questions[currentQuestion].correctAnswer,
+                isCorrect: isCorrect
+            };
+            
+            // منع اختيار إجابة أخرى
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+        }
+
+        // التالي
+        nextBtn.addEventListener('click', function() {
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        // بدء المؤقت
+        function startTimer() {
+            timer = setInterval(function() {
+                timeLeft--;
+                
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                
+                timerDiv.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    showResults();
+                }
+            }, 1000);
+        }
+
+        // عرض النتائج
+        function showResults() {
+            clearInterval(timer);
+            
+            quizScreen.style.display = 'none';
+            resultsScreen.style.display = 'block';
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            finalScore.textContent = `${percentage}%`;
+            
+            studentInfo.innerHTML = `
+                <h3>${studentName}</h3>
+                <p>الشعبة: ${studentClass}</p>
+            `;
+            
+            resultsDetails.innerHTML = `
+                <div>عدد الأسئلة: ${questions.length}</div>
+                <div>الإجابات الصحيحة: ${score}</div>
+                <div>الإجابات الخاطئة: ${questions.length - score}</div>
+                <div>النسبة المئوية: ${percentage}%</div>
+            `;
+        }
+
+        // إعادة الاختبار
+        restartBtn.addEventListener('click', function() {
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = [];
+            timeLeft = 50 * 60;
+            
+            resultsScreen.style.display = 'none';
+            startScreen.style.display = 'block';
+            
+            studentNameInput.value = "";
+            studentClassSelect.value = "";
+        });
+    </script>
+</body>
+</html>
